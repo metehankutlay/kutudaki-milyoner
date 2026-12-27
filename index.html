@@ -27,6 +27,9 @@ input{background:#061d18;color:inherit;padding:0 14px;text-align:center}button{b
     const klip = {};
     window.KM_V = { gorsel, ses: async id => JSON.parse(new TextDecoder().decode(await coz(await B('v/' + p.ses[id] + '.bin')))), klip: id => p.klip[id] ? (klip[id] ||= dosya(p.klip[id], 'video/mp4').catch(e => { delete klip[id]; throw e; })) : Promise.resolve(null) };
     window.KM_GIZ = [...bit.slice(32, 64)].map(x => x.toString(16).padStart(2, '0')).join('');
+    let sans = false; try { sans = sessionStorage.getItem('km-oyun') === 'sans'; } catch {}
+    window.KM_GEC = oyun => { try { sessionStorage.setItem('km-oyun', oyun); } catch {} location.reload(); };
+    if (sans) Object.assign(p, p.sans, { klip: {} });
     const url = {};
     for (const [ad, kod] of p.js) url[ad] = URL.createObjectURL(new Blob([kod.replace(/from '\.\/([a-z]+\.js)'/g, (_, d) => `from '${url[d]}'`)], { type: 'text/javascript' }));
     $('kapiStil').textContent = p.css; document.title = p.baslik; document.body.innerHTML = p.govde;
