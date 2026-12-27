@@ -25,7 +25,7 @@ input{background:#061d18;color:inherit;padding:0 14px;text-align:center}button{b
     const dosya = async (ad, tip) => URL.createObjectURL(new Blob([await coz(await B('v/' + ad + '.bin'))], { type: tip }));
     const gorsel = Object.fromEntries(await Promise.all(Object.entries(p.gorsel).map(async ([k, a]) => [k, await dosya(a, 'image/webp')])));
     const klip = {};
-    window.KM_V = { gorsel, klip: id => p.klip[id] ? (klip[id] ||= dosya(p.klip[id], 'video/mp4').catch(e => { delete klip[id]; throw e; })) : Promise.resolve(null) };
+    window.KM_V = { gorsel, ses: async id => JSON.parse(new TextDecoder().decode(await coz(await B('v/' + p.ses[id] + '.bin')))), klip: id => p.klip[id] ? (klip[id] ||= dosya(p.klip[id], 'video/mp4').catch(e => { delete klip[id]; throw e; })) : Promise.resolve(null) };
     window.KM_GIZ = [...bit.slice(32, 64)].map(x => x.toString(16).padStart(2, '0')).join('');
     const url = {};
     for (const [ad, kod] of p.js) url[ad] = URL.createObjectURL(new Blob([kod.replace(/from '\.\/([a-z]+\.js)'/g, (_, d) => `from '${url[d]}'`)], { type: 'text/javascript' }));
