@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0d3b30"><title>Yılbaşı oyunu</title>
+<link rel="icon" href="data:,"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style id="kapiStil">html,body{height:100%}body{margin:0;background:#0d3b30;color:#f6f3ea;font:500 17px/1.4 "Baloo 2",system-ui,sans-serif;display:grid;place-items:center}
+form{width:min(88vw,340px);display:grid;gap:12px;text-align:center}h1{margin:0;font-size:34px;line-height:1.1}input,button{font:inherit;height:52px;border-radius:12px;border:2px solid #ffffff40;box-sizing:border-box;width:100%}
+input{background:#061d18;color:inherit;padding:0 14px;text-align:center}button{border:0;background:#f5c64f;color:#3a2203;font-weight:800;cursor:pointer}button:disabled{opacity:.6}p{margin:0;min-height:1.4em}</style></head>
+<body><form id="kapi"><h1>Davetli misin?</h1><label for="parola">Size gönderilen şifreyi yaz.</label><input id="parola" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button id="gir">İçeri gir</button><p id="durum" role="status"></p></form>
+<script>
+(async () => {
+  const TUR = 600000, B = u => fetch(u).then(r => { if (!r.ok) throw Error('ag'); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
+  const $ = i => document.getElementById(i), durum = t => { $('durum').textContent = t; };
+  const duz = p => p.toLowerCase().replace(/[^a-z0-9]/g, '');
+  async function ac(parola) {
+    if (!window.crypto?.subtle) throw Error('ag');
+    const paket = await B('v/ana.bin'), te = new TextEncoder();
+    const ham = await crypto.subtle.importKey('raw', te.encode(duz(parola)), 'PBKDF2', false, ['deriveBits']);
+    const bit = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: paket.slice(0, 16), iterations: TUR }, ham, 512));
+    const key = await crypto.subtle.importKey('raw', bit.slice(0, 32), 'AES-GCM', false, ['decrypt']);
+    const coz = v => crypto.subtle.decrypt({ name: 'AES-GCM', iv: v.slice(0, 12) }, key, v.slice(12));
+    const p = JSON.parse(new TextDecoder().decode(await coz(paket.slice(16))));
+    durum('Stüdyo hazırlanıyor...');
+    const dosya = async (ad, tip) => URL.createObjectURL(new Blob([await coz(await B('v/' + ad + '.bin'))], { type: tip }));
+    const gorsel = Object.fromEntries(await Promise.all(Object.entries(p.gorsel).map(async ([k, a]) => [k, await dosya(a, 'image/webp')])));
+    const klip = {};
+    window.KM_V = { gorsel, klip: id => p.klip[id] ? (klip[id] ||= dosya(p.klip[id], 'video/mp4').catch(e => { delete klip[id]; throw e; })) : Promise.resolve(null) };
+    window.KM_GIZ = [...bit.slice(32, 64)].map(x => x.toString(16).padStart(2, '0')).join('');
+    const url = {};
+    for (const [ad, kod] of p.js) url[ad] = URL.createObjectURL(new Blob([kod.replace(/from '\.\/([a-z]+\.js)'/g, (_, d) => `from '${url[d]}'`)], { type: 'text/javascript' }));
+    $('kapiStil').textContent = p.css; document.title = p.baslik; document.body.innerHTML = p.govde;
+    await import(url['ekran.js']);
+    // Klipleri oyun başlamadan sırayla önbelleğe al
+    for (const id of Object.keys(p.klip)) await window.KM_V.klip(id).catch(() => {});
+  }
+  async function dene(parola, sessiz) {
+    $('gir').disabled = true; durum('Açılıyor...');
+    try { await ac(parola); try { localStorage.setItem('km-parola', parola); } catch {} }
+    catch (e) {
+      if (!$('gir')) throw e;
+      $('gir').disabled = false; durum(e.name === 'OperationError' ? (sessiz ? '' : 'Şifre yanlış. Yeniden dene.') : 'Oyun yüklenemedi. Bağlantını kontrol edip yeniden dene.');
+    }
+  }
+  $('kapi').onsubmit = e => { e.preventDefault(); dene($('parola').value); };
+  let k; try { k = localStorage.getItem('km-parola'); } catch {}
+  if (k) dene(k, true);
+})();
+</script></body></html>
