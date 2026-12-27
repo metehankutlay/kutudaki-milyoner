@@ -9,12 +9,12 @@ input{background:#061d18;color:inherit;padding:0 14px;text-align:center}button{b
 <body><form id="kapi"><h1>Davetli misin?</h1><label for="parola">Size gönderilen şifreyi yaz.</label><input id="parola" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button id="gir">İçeri gir</button><p id="durum" role="status"></p></form>
 <script>
 (async () => {
-  const TUR = 600000, B = u => fetch(u).then(r => { if (!r.ok) throw Error('ag'); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
+  const TUR = 600000, B = (u, o) => fetch(u, o).then(r => { if (!r.ok) throw Error('ag'); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
   const $ = i => document.getElementById(i), durum = t => { $('durum').textContent = t; };
   const duz = p => p.toLowerCase().replace(/[^a-z0-9]/g, '');
   async function ac(parola) {
     if (!window.crypto?.subtle) throw Error('ag');
-    const paket = await B('v/ana.bin'), te = new TextEncoder();
+    const paket = await B('v/ana.bin', { cache: 'no-cache' }), te = new TextEncoder();
     const ham = await crypto.subtle.importKey('raw', te.encode(duz(parola)), 'PBKDF2', false, ['deriveBits']);
     const bit = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: paket.slice(0, 16), iterations: TUR }, ham, 512));
     const key = await crypto.subtle.importKey('raw', bit.slice(0, 32), 'AES-GCM', false, ['decrypt']);
