@@ -9,7 +9,8 @@ input{background:#061d18;color:inherit;padding:0 14px;text-align:center}button{b
 <body><form id="kapi"><h1>Davetli misin?</h1><label for="parola">Size gönderilen şifreyi yaz.</label><input id="parola" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button id="gir">İçeri gir</button><p id="durum" role="status"></p></form>
 <script>
 (async () => {
-  const TUR = 600000, B = (u, o) => fetch(u, o).then(r => { if (!r.ok) throw Error('ag'); return r.arrayBuffer(); }).then(b => new Uint8Array(b));
+  const TUR = 600000, B = (u, o, n = 3) => fetch(u, o).then(r => { if (!r.ok) throw Error('ag'); return r.arrayBuffer(); }).then(b => new Uint8Array(b))
+    .catch(e => { if (!n) throw e; return new Promise(r => setTimeout(r, 700)).then(() => B(u, o, n - 1)); });
   const $ = i => document.getElementById(i), durum = t => { $('durum').textContent = t; };
   const duz = p => p.toLowerCase().replace(/[^a-z0-9]/g, '');
   async function ac(parola) {
